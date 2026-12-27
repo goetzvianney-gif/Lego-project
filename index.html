@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172033">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LEGO Collection">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>LEGO Minifig Collection</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#697386;--line:#e4e8f0;--hp:#6c4bb6;--sw:#25634a;--accent:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#172033;color:white;padding:22px 18px 18px}h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:3px}
+.tabs{display:flex;gap:8px;margin:14px 0}.tab{border:0;border-radius:999px;padding:10px 15px;font-weight:700;background:#e6eaf2;color:#344054}.tab.active.hp{background:var(--hp);color:white}.tab.active.sw{background:var(--sw);color:white}
+.progress{height:9px;background:#e9edf4;border-radius:99px;overflow:hidden;margin-top:8px}.bar{height:100%;width:0;background:#16a36a}
+.tools{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.tools input{flex:1;min-width:170px}.field,button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink)}button{font-weight:650;cursor:pointer}.primary{background:#172033;color:white;border-color:#172033}.mini{font-size:12px;padding:7px 9px}
+.list{display:grid;gap:8px}.item{display:flex;align-items:center;gap:11px;background:white;border:1px solid var(--line);border-radius:12px;padding:11px}.item input{width:20px;height:20px;accent-color:#16a36a;flex:none}
+.figpic{width:54px;height:68px;object-fit:contain;background:#f8fafc;border-radius:8px;flex:none}
+.bl-link{font-size:11px;color:#2563eb;text-decoration:none;flex:none}
+.installbox{display:none;background:#eef2ff;border:1px solid #c7d2fe;border-radius:13px;padding:12px;margin:12px 0}
+.installbox button{background:#263b80;color:white;border:0}.desc{flex:1;min-width:0}.ref{font-weight:800;font-size:13px}.name{font-size:14px;overflow-wrap:anywhere}.sub{color:var(--muted);font-size:11px}.owned .name{text-decoration:line-through;color:#7b8494}
+.note{font-size:12px;color:var(--muted);line-height:1.45}.hidden{display:none!important}.formrow{display:flex;gap:7px;flex-wrap:wrap}.formrow input{flex:1;min-width:110px}.empty{text-align:center;padding:25px;color:var(--muted)}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:24px}
+@media(min-width:600px){.list{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>🧙 LEGO Minifig Collection</h1><p>Ton suivi personnel Harry Potter & Star Wars</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><small>Figurines possédées</small><strong id="ownedTotal">0</strong></div>
+ <div class="stat"><small>Figurines dans la liste</small><strong id="allTotal">0</strong></div>
+</section>
+<section class="panel">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b id="progressTitle">Progression totale</b><b id="percent">0%</b></div>
+ <div class="progress"><div class="bar" id="totalBar"></div></div>
+ <p class="note" id="progressDetail">Coche les figurines que tu possèdes.</p>
+</section>
+<nav class="tabs">
+ <button class="tab active hp" data-tab="hp">⚡ Harry Potter</button>
+ <button class="tab sw" data-tab="sw">🚀 Star Wars</button>
+</nav>
+<section class="stats">
+ <div class="stat"><small id="seriesLabel">Harry Potter possédées</small><strong id="seriesOwned">0</strong></div>
+ <div class="stat"><small>Progression</small><strong id="seriesPercent">0%</strong><div class="progress"><div class="bar" id="seriesBar"></div></div></div>
+</section>
+<div class="tools">
+ <input class="field" id="search" placeholder="Rechercher une référence ou un nom…">
+ <button class="mini" id="showMissing">Manquantes</button>
+ <button class="mini" id="showAll">Toutes</button>
+</div>
+<div class="panel" style="margin-bottom:12px">
+ <b>Ajouter une figurine</b>
+ <div class="formrow" style="margin-top:8px">
+  <input class="field" id="newRef" placeholder="HP001 ou SW001">
+  <input class="field" id="newName" placeholder="Nom de la figurine">
+  <button class="primary" id="add">Ajouter</button>
+ </div>
+</div>
+<div class="installbox" id="installBox"><b>Installer l'application</b><p class="note">Ajoute LEGO Collection à ton écran d'accueil.</p><button id="installBtn">Installer</button></div>
+<div id="list" class="list"></div>
+<section class="panel" style="margin-top:14px">
+ <b>Importer / sauvegarder ta collection</b>
+ <p class="note">Importe un fichier JSON de catalogue (format : tableau d'objets avec « ref », « name » et « series ») ou sauvegarde tes coches. L'import fusionne les références avec la liste existante.</p>
+ <div class="tools">
+  <button class="mini" id="export">Exporter ma sauvegarde</button>
+  <label class="mini field" style="cursor:pointer">Importer JSON <input id="import" type="file" accept=".json,application/json" hidden></label>
+ </div>
+ <p class="note">Les données restent enregistrées dans le stockage local de ce navigateur. Pense à exporter une sauvegarde si tu changes de téléphone ou de navigateur.</p>
+</section>
+<section class="panel" style="margin-top:14px">
+ <b>Catalogues de référence complets</b>
+ <p class="note">Consulte les listes BrickLink pour vérifier les références et leurs variantes. Les photos apparaissent lorsqu'une image de catalogue est disponible.</p>
+ <p><a href="https://www.bricklink.com/catalogList.asp?catID=227&catType=M" target="_blank" rel="noopener">Catalogue Harry Potter sur BrickLink</a></p>
+ <p><a href="https://www.bricklink.com/catalogList.asp?catID=65&catType=M" target="_blank" rel="noopener">Catalogue Star Wars sur BrickLink</a></p>
+</section>
+<p class="note" style="margin-top:14px"><b>À savoir :</b> cette première version contient une sélection de références de départ, pas encore l'intégralité des catalogues BrickLink. Les variantes suffixées (ex. SW0012a) peuvent être ajoutées ou importées comme des références distinctes.</p>
+</main>
+<footer>LEGO Minifig Collection · application personnelle non officielle</footer>
+<script>
+const starter = [
+{ref:"HP001",name:"Hermione Granger – torse bleu",series:"hp"},{ref:"HP002",name:"Hermione Granger – blason Gryffondor",series:"hp"},
+{ref:"HP003",name:"Hermione Granger – torse Hogwarts",series:"hp"},{ref:"HP004",name:"Harry Potter – chemise bleue",series:"hp"},
+{ref:"HP005",name:"Harry Potter – blason Gryffondor",series:"hp"},{ref:"HP006",name:"Ron Weasley – pull bleu",series:"hp"},
+{ref:"HP007",name:"Ron Weasley – blason Gryffondor",series:"hp"},{ref:"HP008",name:"Albus Dumbledore – version jaune",series:"hp"},
+{ref:"HP009",name:"Rubeus Hagrid – tête jaune",series:"hp"},{ref:"HP010",name:"Peeves",series:"hp"},
+{ref:"HP011",name:"Professeur Quirrell",series:"hp"},{ref:"HP615",name:"Ginny Weasley – robe Gryffondor",series:"hp"},
+{ref:"HP621",name:"Argus Rusard",series:"hp"},{ref:"HP622",name:"Draco Malfoy – robe Serpentard",series:"hp"},
+{ref:"SW0002",name:"Boba Fett – version classique",series:"sw"},{ref:"SW0003",name:"Darth Maul",series:"sw"},
+{ref:"SW0004",name:"Darth Vader",series:"sw"},{ref:"SW0005",name:"Imperial Scout Trooper",series:"sw"},
+{ref:"SW0006",name:"Aldar Beedo",series:"sw"},{ref:"SW0007",name:"Anakin Skywalker – casquette brune",series:"sw"},
+{ref:"SW0008",name:"Anakin Skywalker – casquette gris clair",series:"sw"},{ref:"SW0009",name:"Biggs Darklighter",series:"sw"},
+{ref:"SW0010",name:"C-3PO",series:"sw"},{ref:"SW0011",name:"Chewbacca",series:"sw"},
+{ref:"SW0012",name:"Dak Ralter",series:"sw"},{ref:"SW0012A",name:"Dak Ralter – variante",series:"sw"},
+{ref:"SW0013",name:"Soldat Gungan",series:"sw"},{ref:"SW0014",name:"Han Solo – gilet noir",series:"sw"},
+{ref:"SW0015",name:"Han Solo – chemise blanche",series:"sw"},{ref:"SW0016",name:"Rebelle de Hoth",series:"sw"},
+{ref:"SW0017",name:"Jar Jar Binks",series:"sw"},{ref:"SW0018",name:"Luke Skywalker – Endor",series:"sw"},
+{ref:"SW0019",name:"Luke Skywalker – pilote",series:"sw"},{ref:"SW0020",name:"Luke Skywalker – barge",series:"sw"},
+{ref:"SW0021",name:"Luke Skywalker – Tatooine",series:"sw"},{ref:"SW0022",name:"Officier de sécurité de Naboo",series:"sw"},
+{ref:"SW0023",name:"Obi-Wan Kenobi – âgé",series:"sw"},{ref:"SW0024",name:"Obi-Wan Kenobi – jeune",series:"sw"},
+{ref:"SW0025",name:"Padmé Amidala",series:"sw"},{ref:"SW0026",name:"Princesse Leia – robe blanche",series:"sw"},
+{ref:"SW0027",name:"Qui-Gon Jinn",series:"sw"},{ref:"SW0028",name:"R2-D2",series:"sw"},
+{ref:"SW0029",name:"R5-D4",series:"sw"}
+];
+let data = JSON.parse(localStorage.getItem("legoMinifigs")||"null") || starter.map(x=>({...x,owned:false}));
+let tab="hp",filter="all";
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("legoMinifigs",JSON.stringify(data));render()}
+function render(){
+ const owned=data.filter(x=>x.owned).length, total=data.length, pct=total?Math.round(owned/total*100):0;
+ $("ownedTotal").textContent=owned;$("allTotal").textContent=total;$("percent").textContent=pct+"%";$("totalBar").style.width=pct+"%";
+ $("progressDetail").textContent=`${owned} figurine(s) cochée(s) sur ${total}.`;
+ const s=data.filter(x=>x.series===tab), so=s.filter(x=>x.owned).length, sp=s.length?Math.round(so/s.length*100):0;
+ $("seriesLabel").textContent=(tab==="hp"?"Harry Potter":"Star Wars")+" possédées";$("seriesOwned").textContent=so+" / "+s.length;
+ $("seriesPercent").textContent=sp+"%";$("seriesBar").style.width=sp+"%";
+ const q=$("search").value.toLowerCase().trim();
+ const items=s.filter(x=>(filter==="all"||!x.owned)&&(!q||x.ref.toLowerCase().includes(q)||x.name.toLowerCase().includes(q))).sort((a,b)=>a.ref.localeCompare(b.ref,undefined,{numeric:true}));
+ $("list").innerHTML=items.length?"":"<div class='empty'>Aucune figurine dans cette recherche.</div>";
+ items.forEach(x=>{
+  const el=document.createElement("label");el.className="item"+(x.owned?" owned":"");
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!x.owned;cb.addEventListener("change",()=>{x.owned=cb.checked;save()});
+  const pic=document.createElement("img");
+  pic.className="figpic"; pic.alt="Photo "+x.ref; pic.loading="lazy";
+  pic.src="https://img.bricklink.com/ItemImage/MN/0/"+encodeURIComponent(x.ref.toLowerCase())+".png";
+  pic.onerror=()=>{pic.style.display="none"};
+  const d=document.createElement("div");d.className="desc";
+  const r=document.createElement("div");r.className="ref";r.textContent=x.ref;
+  const n=document.createElement("div");n.className="name";n.textContent=x.name;
+  d.append(r,n);const link=document.createElement("a");
+  link.href="https://www.bricklink.com/v2/catalog/catalogitem.page?M="+encodeURIComponent(x.ref.toLowerCase());
+  link.target="_blank";link.rel="noopener";link.className="bl-link";link.textContent="BrickLink";
+  el.append(cb,pic,d,link);$("list").append(el);
+ });
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));render()}));
+$("search").addEventListener("input",render);$("showMissing").onclick=()=>{filter="missing";render()};$("showAll").onclick=()=>{filter="all";render()};
+$("add").onclick=()=>{let ref=$("newRef").value.trim().toUpperCase(),name=$("newName").value.trim();if(!/^(HP|SW)\d{3,4}[A-Z]?$/.test(ref)||!name){alert("Entre une référence HP/SW valide et un nom.");return}
+ let series=ref.startsWith("HP")?"hp":"sw";if(data.some(x=>x.ref===ref)){alert("Cette référence existe déjà.");return}data.push({ref,name,series,owned:false});tab=series;$("newRef").value="";$("newName").value="";save()};
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ma-collection-lego.json";a.click();URL.revokeObjectURL(a.href)};
+$("import").onchange=async e=>{try{const arr=JSON.parse(await e.target.files[0].text());if(!Array.isArray(arr))throw 0;arr.forEach(x=>{if(x.ref&&x.name&&["hp","sw"].includes(x.series)){let old=data.find(y=>y.ref.toUpperCase()===String(x.ref).toUpperCase());if(old)old.name=x.name;else data.push({ref:String(x.ref).toUpperCase(),name:x.name,series:x.series,owned:!!x.owned})}});save();alert("Import terminé.");}catch(err){alert("Fichier JSON invalide ou format non reconnu.")}e.target.value=""};
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBox").style.display="block"});
+$("installBtn").onclick=async()=>{if(!installPrompt){alert("Ouvre le menu ⋮ de Chrome puis choisis Installer l'application si l'option apparaît.");return}
+ installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installBox").style.display="none"};
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+render();
+</script>
+</body></html>
